@@ -52,4 +52,16 @@ class LocationService {
 
     return "Unknown location";
   }
+
+  /// Calculate distance between two coordinates in kilometres.
+  /// Uses Geolocator's distanceBetween (Haversine formula).
+  double calculateDistanceKm(
+    double lat1,
+    double lng1,
+    double lat2,
+    double lng2,
+  ) {
+    final distanceInMetres = Geolocator.distanceBetween(lat1, lng1, lat2, lng2);
+    return distanceInMetres / 1000.0;
+  }
 }

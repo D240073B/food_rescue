@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "429695991621",
-    "project_id": "food-resue-be4ea",
-    "storage_bucket": "food-resue-be4ea.firebasestorage.app"
+    "project_number": "501829848483",
+    "project_id": "zero-hunger-5ff48",
+    "storage_bucket": "zero-hunger-5ff48.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:429695991621:android:b78ce6f784f16424a2c82c",
+        "mobilesdk_app_id": "1:501829848483:android:bc96789bd9c2d23ee35e16",
         "android_client_info": {
           "package_name": "com.example.food_rescue"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDodLUsljYji7QFbSijoVvl3fA213dhvMM"
+          "current_key": "AIzaSyCKyCUScpOpJQcm06UT8hsLamsc-4H4ifQ"
         }
       ],
       "services": {

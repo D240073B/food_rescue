@@ -44,38 +44,38 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyDDudEITu2pKo7HEfJZZ74O0xKgwa0JgaA',
-    appId: '1:429695991621:web:5558f0f492d94a7ca2c82c',
-    messagingSenderId: '429695991621',
-    projectId: 'food-resue-be4ea',
-    authDomain: 'food-resue-be4ea.firebaseapp.com',
-    storageBucket: 'food-resue-be4ea.firebasestorage.app',
-    measurementId: 'G-6KKD7QLXSW',
+    apiKey: 'AIzaSyAwx6svCRSIKZ2uYhTyQvT87WQnGJewv7M',
+    appId: '1:501829848483:web:76b12444ab8caa31e35e16',
+    messagingSenderId: '501829848483',
+    projectId: 'zero-hunger-5ff48',
+    authDomain: 'zero-hunger-5ff48.firebaseapp.com',
+    storageBucket: 'zero-hunger-5ff48.firebasestorage.app',
+    measurementId: 'G-2022N4T42D',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyDodLUsljYji7QFbSijoVvl3fA213dhvMM',
-    appId: '1:429695991621:android:b78ce6f784f16424a2c82c',
-    messagingSenderId: '429695991621',
-    projectId: 'food-resue-be4ea',
-    storageBucket: 'food-resue-be4ea.firebasestorage.app',
+    apiKey: 'AIzaSyCKyCUScpOpJQcm06UT8hsLamsc-4H4ifQ',
+    appId: '1:501829848483:android:bc96789bd9c2d23ee35e16',
+    messagingSenderId: '501829848483',
+    projectId: 'zero-hunger-5ff48',
+    storageBucket: 'zero-hunger-5ff48.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyAusO_iDGVznK13-USqZWGesJVNRodl9zs',
-    appId: '1:429695991621:ios:8ee0c8d0cc95b7bba2c82c',
-    messagingSenderId: '429695991621',
-    projectId: 'food-resue-be4ea',
-    storageBucket: 'food-resue-be4ea.firebasestorage.app',
+    apiKey: 'AIzaSyBfNguA_Ig4cVHU6UGpYOhK6l1bx4oKlgE',
+    appId: '1:501829848483:ios:c60479443dfe3dcde35e16',
+    messagingSenderId: '501829848483',
+    projectId: 'zero-hunger-5ff48',
+    storageBucket: 'zero-hunger-5ff48.firebasestorage.app',
     iosBundleId: 'com.example.foodRescue',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyAusO_iDGVznK13-USqZWGesJVNRodl9zs',
-    appId: '1:429695991621:ios:8ee0c8d0cc95b7bba2c82c',
-    messagingSenderId: '429695991621',
-    projectId: 'food-resue-be4ea',
-    storageBucket: 'food-resue-be4ea.firebasestorage.app',
+    apiKey: 'AIzaSyBfNguA_Ig4cVHU6UGpYOhK6l1bx4oKlgE',
+    appId: '1:501829848483:ios:c60479443dfe3dcde35e16',
+    messagingSenderId: '501829848483',
+    projectId: 'zero-hunger-5ff48',
+    storageBucket: 'zero-hunger-5ff48.firebasestorage.app',
     iosBundleId: 'com.example.foodRescue',
   );
 
