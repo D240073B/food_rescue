@@ -361,13 +361,8 @@ class _ListingScreenState extends State<ListingScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-<<<<<<< Updated upstream
-            child:
-            const Text('Cancel', style: TextStyle(color: Colors.white54)),
-=======
             child: const Text('Cancel',
                 style: TextStyle(color: Colors.white54)),
->>>>>>> Stashed changes
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -488,12 +483,7 @@ class _ListingScreenState extends State<ListingScreen> {
                           child: Text(
                             entry.value,
                             style: TextStyle(
-<<<<<<< Updated upstream
-                              color:
-                              isActive ? Colors.white : Colors.white54,
-=======
                               color: isActive ? Colors.white : Colors.white54,
->>>>>>> Stashed changes
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -541,25 +531,16 @@ class _ListingScreenState extends State<ListingScreen> {
               }
 
               final docs = snapshot.data!.docs;
-<<<<<<< Updated upstream
 
-              
               var allDonations = docs.map((doc) {
-=======
-              final donations = docs.map((doc) {
->>>>>>> Stashed changes
                 return MapEntry(
                   doc,
                   Donation.fromMap(doc.id, doc.data() as Map<String, dynamic>),
                 );
               }).toList();
 
-<<<<<<< Updated upstream
-              allDonations.sort((a, b) {
-=======
               // Sort client-side: newest first
-              donations.sort((a, b) {
->>>>>>> Stashed changes
+              allDonations.sort((a, b) {
                 final aTime = a.value.createdAt ?? DateTime(2000);
                 final bTime = b.value.createdAt ?? DateTime(2000);
                 return bTime.compareTo(aTime);
@@ -624,178 +605,6 @@ class _ListingScreenState extends State<ListingScreen> {
 
                   return _DonationCard(
                     key: Key(doc.id),
-<<<<<<< Updated upstream
-                    direction: donation.status == DonationStatus.available
-                        ? DismissDirection.startToEnd
-                        : DismissDirection.none,
-                    background: Container(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF22C55E),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      alignment: Alignment.centerLeft,
-                      padding: const EdgeInsets.only(left: 24),
-                      child: const Row(
-                        children: [
-                          Icon(Icons.check, color: Colors.white),
-                          SizedBox(width: 8),
-                          Text('Picked Up',
-                              style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600)),
-                        ],
-                      ),
-                    ),
-                    confirmDismiss: (_) async {
-                      return await showDialog<bool>(
-                        context: context,
-                        builder: (ctx) => AlertDialog(
-                          backgroundColor: const Color(0xFF1A2332),
-                          title: const Text('Confirm Pickup',
-                              style: TextStyle(color: Colors.white)),
-                          content: const Text(
-                              'Mark this food as picked up?',
-                              style: TextStyle(color: Colors.white60)),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(ctx, false),
-                              child: const Text('Cancel',
-                                  style:
-                                  TextStyle(color: Colors.white54)),
-                            ),
-                            TextButton(
-                              onPressed: () => Navigator.pop(ctx, true),
-                              child: const Text('Yes',
-                                  style: TextStyle(
-                                      color: Color(0xFF22C55E))),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                    onDismissed: (_) => _markPickedUp(doc.id),
-                    child: Container(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF1A2332),
-                        borderRadius: BorderRadius.circular(14),
-                        border:
-                        Border.all(color: Colors.white.withAlpha(12)),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF0D7C66)
-                                      .withAlpha(30),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Icon(
-                                    _categoryIcon(donation.category),
-                                    color: const Color(0xFF14B8A6),
-                                    size: 20),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment:
-                                  CrossAxisAlignment.start,
-                                  children: [
-                                    Text(donation.foodName,
-                                        style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.w600)),
-                                    const SizedBox(height: 3),
-                                    Text(
-                                      '${donation.quantity} ${donation.unit} · ${donation.donorName}',
-                                      style: const TextStyle(
-                                          color: Colors.white38,
-                                          fontSize: 12),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: _statusColor(donation.status)
-                                      .withAlpha(20),
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: Text(
-                                  donation.status.name,
-                                  style: TextStyle(
-                                      color:
-                                      _statusColor(donation.status),
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w700),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-
-                          
-                          Row(
-                            children: [
-                              
-                              Icon(Icons.schedule,
-                                  color: _expiryColor(donation.expiryTime),
-                                  size: 14),
-                              const SizedBox(width: 4),
-                              Text(
-                                _expiryText(donation.expiryTime),
-                                style: TextStyle(
-                                    color:
-                                    _expiryColor(donation.expiryTime),
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600),
-                              ),
-                              const SizedBox(width: 16),
-                              
-                              if (dist.isNotEmpty) ...[
-                                const Icon(Icons.location_on,
-                                    color: Colors.white24, size: 14),
-                                const SizedBox(width: 2),
-                                Text(dist,
-                                    style: const TextStyle(
-                                        color: Colors.white24,
-                                        fontSize: 11)),
-                              ],
-                              const Spacer(),
-                              
-                              if (donation.status ==
-                                  DonationStatus.available) ...[
-                                _ActionChip(
-                                  icon: Icons.bookmark_add_outlined,
-                                  label: 'Reserve',
-                                  color: const Color(0xFFF59E0B),
-                                  onTap: () => _markReserved(doc.id),
-                                ),
-                                const SizedBox(width: 8),
-                              ],
-                              _ActionChip(
-                                icon: Icons.delete_outline,
-                                label: 'Delete',
-                                color: const Color(0xFFEF4444),
-                                onTap: () => _deleteDonation(doc.id),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-=======
                     donation: donation,
                     dist: dist,
                     categoryIcon: _categoryIcon(donation.category),
@@ -807,7 +616,6 @@ class _ListingScreenState extends State<ListingScreen> {
                     onConfirmPickup: () => _confirmPickup(doc.id),
                     onRelease: () => _releaseDonation(doc.id),
                     onDelete: () => _deleteDonation(doc.id),
->>>>>>> Stashed changes
                   );
                 },
               );
