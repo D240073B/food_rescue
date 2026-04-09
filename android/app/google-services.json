@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "429695991621",
+    "project_id": "food-resue-be4ea",
+    "storage_bucket": "food-resue-be4ea.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:429695991621:android:b78ce6f784f16424a2c82c",
+        "android_client_info": {
+          "package_name": "com.example.food_rescue"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDodLUsljYji7QFbSijoVvl3fA213dhvMM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
