@@ -42,6 +42,40 @@ class FirestoreService {
     });
   }
 
+  /// Update — recipient claims a donation (status → reserved)
+  Future<void> claimDonation(
+    String docId, {
+    required String recipientName,
+    required String recipientContact,
+  }) async {
+    await _donationsCollection.doc(docId).update({
+      'status': DonationStatus.reserved.name,
+      'recipientName': recipientName,
+      'recipientContact': recipientContact,
+      'claimedAt': FieldValue.serverTimestamp(),
+      'pickedUpAt': null,
+    });
+  }
+
+  /// Update — recipient confirms physical pickup (status → pickedUp)
+  Future<void> confirmPickup(String docId) async {
+    await _donationsCollection.doc(docId).update({
+      'status': DonationStatus.pickedUp.name,
+      'pickedUpAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  /// Update — release a previously claimed donation back to available
+  Future<void> releaseDonation(String docId) async {
+    await _donationsCollection.doc(docId).update({
+      'status': DonationStatus.available.name,
+      'recipientName': null,
+      'recipientContact': null,
+      'claimedAt': null,
+      'pickedUpAt': null,
+    });
+  }
+
   /// Delete — remove a donation
   Future<void> deleteDonation(String docId) async {
     await _donationsCollection.doc(docId).delete();

@@ -25,6 +25,12 @@ class Donation {
   final DonationStatus status;
   final DateTime? createdAt;
 
+  /// Recipient fields — populated when a food-insecure recipient claims
+  final String? recipientName;
+  final String? recipientContact;
+  final DateTime? claimedAt;
+  final DateTime? pickedUpAt;
+
   Donation({
     this.id,
     required this.foodName,
@@ -40,6 +46,10 @@ class Donation {
     this.address = '',
     this.status = DonationStatus.available,
     this.createdAt,
+    this.recipientName,
+    this.recipientContact,
+    this.claimedAt,
+    this.pickedUpAt,
   });
 
   /// Convert enum to string for Firestore storage
@@ -85,6 +95,12 @@ class Donation {
       'address': address,
       'status': _statusToString(status),
       'createdAt': FieldValue.serverTimestamp(),
+      'recipientName': recipientName,
+      'recipientContact': recipientContact,
+      'claimedAt':
+          claimedAt != null ? Timestamp.fromDate(claimedAt!) : null,
+      'pickedUpAt':
+          pickedUpAt != null ? Timestamp.fromDate(pickedUpAt!) : null,
     };
   }
 
@@ -108,6 +124,14 @@ class Donation {
       status: _statusFromString(data['status']),
       createdAt: data['createdAt'] != null
           ? (data['createdAt'] as Timestamp).toDate()
+          : null,
+      recipientName: data['recipientName'] as String?,
+      recipientContact: data['recipientContact'] as String?,
+      claimedAt: data['claimedAt'] != null
+          ? (data['claimedAt'] as Timestamp).toDate()
+          : null,
+      pickedUpAt: data['pickedUpAt'] != null
+          ? (data['pickedUpAt'] as Timestamp).toDate()
           : null,
     );
   }
