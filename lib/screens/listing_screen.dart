@@ -260,13 +260,25 @@ class _ListingScreenState extends State<ListingScreen> {
 
               final docs = snapshot.data!.docs;
 
+              // Sort client-side by createdAt (newest first)
+              final donations = docs.map((doc) {
+                return MapEntry(
+                  doc,
+                  Donation.fromMap(doc.id, doc.data() as Map<String, dynamic>),
+                );
+              }).toList();
+              donations.sort((a, b) {
+                final aTime = a.value.createdAt ?? DateTime(2000);
+                final bTime = b.value.createdAt ?? DateTime(2000);
+                return bTime.compareTo(aTime);
+              });
+
               return ListView.builder(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                itemCount: docs.length,
+                itemCount: donations.length,
                 itemBuilder: (context, index) {
-                  final doc = docs[index];
-                  final donation = Donation.fromMap(
-                      doc.id, doc.data() as Map<String, dynamic>);
+                  final doc = donations[index].key;
+                  final donation = donations[index].value;
                   final dist =
                       _formatDist(donation.latitude, donation.longitude);
 

@@ -27,10 +27,11 @@ class FirestoreService {
   }
 
   /// Read — stream donations filtered by status
+  /// Note: removed server-side orderBy to avoid requiring a Firestore
+  /// composite index. Sorting is done client-side instead.
   Stream<QuerySnapshot> getDonationsByStatus(String status) {
     return _donationsCollection
         .where('status', isEqualTo: status)
-        .orderBy('createdAt', descending: true)
         .snapshots();
   }
 

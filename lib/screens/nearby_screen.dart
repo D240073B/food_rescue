@@ -117,6 +117,9 @@ class _NearbyScreenState extends State<NearbyScreen> {
           return const Center(
               child: CircularProgressIndicator(color: Color(0xFF14B8A6)));
         }
+        if (snapshot.hasError) {
+          return _emptyState('Error loading donations');
+        }
         if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
           return _emptyState('No available donations nearby');
         }
