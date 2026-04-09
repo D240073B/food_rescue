@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:shared_preferences/shared_preferences.dart'; 
 import 'package:food_rescue/models/donation.dart';
 import 'package:food_rescue/services/firestore_service.dart';
 import 'package:food_rescue/services/location_service.dart';
@@ -19,6 +20,11 @@ class _ListingScreenState extends State<ListingScreen> {
   Position? _userPosition;
   String _activeFilter = 'all';
 
+  
+  double _prefDistance = 50.0; 
+  bool _prefHalal = false;
+  bool _prefVegetarian = false;
+
   final Map<String, String> _filters = {
     'all': 'All',
     'available': 'Available',
@@ -30,6 +36,18 @@ class _ListingScreenState extends State<ListingScreen> {
   void initState() {
     super.initState();
     _fetchLocation();
+    _loadUserPreferences(); 
+  }
+
+  
+  Future<void> _loadUserPreferences() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _prefDistance = prefs.getDouble('pref_distance') ?? 50.0;
+      _prefHalal = prefs.getBool('pref_halal') ?? false;
+      _prefVegetarian = prefs.getBool('pref_vegetarian') ?? false;
+    });
   }
 
   Future<void> _fetchLocation() async {
@@ -94,7 +112,7 @@ class _ListingScreenState extends State<ListingScreen> {
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child:
-                const Text('Cancel', style: TextStyle(color: Colors.white54)),
+            const Text('Cancel', style: TextStyle(color: Colors.white54)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -109,7 +127,7 @@ class _ListingScreenState extends State<ListingScreen> {
     }
   }
 
-  // ── UI Helpers ──
+  
 
   IconData _categoryIcon(FoodCategory cat) {
     switch (cat) {
@@ -162,7 +180,7 @@ class _ListingScreenState extends State<ListingScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // ── Header ──
+        
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 56, 20, 0),
           child: Column(
@@ -180,7 +198,7 @@ class _ListingScreenState extends State<ListingScreen> {
               ),
               const SizedBox(height: 18),
 
-              // ── Filter Chips ──
+              
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
@@ -211,7 +229,7 @@ class _ListingScreenState extends State<ListingScreen> {
                             entry.value,
                             style: TextStyle(
                               color:
-                                  isActive ? Colors.white : Colors.white54,
+                              isActive ? Colors.white : Colors.white54,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -227,7 +245,7 @@ class _ListingScreenState extends State<ListingScreen> {
         ),
         const SizedBox(height: 14),
 
-        // ── Stream List ──
+        
         Expanded(
           child: StreamBuilder<QuerySnapshot>(
             stream: _getStream(),
@@ -260,27 +278,76 @@ class _ListingScreenState extends State<ListingScreen> {
 
               final docs = snapshot.data!.docs;
 
-              // Sort client-side by createdAt (newest first)
-              final donations = docs.map((doc) {
+              
+              var allDonations = docs.map((doc) {
                 return MapEntry(
                   doc,
                   Donation.fromMap(doc.id, doc.data() as Map<String, dynamic>),
                 );
               }).toList();
-              donations.sort((a, b) {
+
+              allDonations.sort((a, b) {
                 final aTime = a.value.createdAt ?? DateTime(2000);
                 final bTime = b.value.createdAt ?? DateTime(2000);
                 return bTime.compareTo(aTime);
               });
 
+              
+              final filteredDonations = allDonations.where((item) {
+                final donation = item.value;
+                final name = donation.foodName.toLowerCase();
+
+                
+                if (_userPosition != null) {
+                  final km = _locationService.calculateDistanceKm(
+                    _userPosition!.latitude, _userPosition!.longitude,
+                    donation.latitude, donation.longitude,
+                  );
+                  if (km > _prefDistance) return false; 
+                }
+
+                
+                if (_prefHalal) {
+                  if (name.contains('bacon') || name.contains('pork') || name.contains('lard') || name.contains('non-halal')) {
+                    return false; 
+                  }
+                }
+
+                
+                if (_prefVegetarian) {
+                  if (name.contains('chicken') || name.contains('beef') || name.contains('meat') || name.contains('fish')) {
+                    return false; 
+                  }
+                }
+
+                return true; 
+              }).toList();
+
+              
+              if (filteredDonations.isEmpty) {
+                return Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.search_off,
+                          color: Colors.white.withAlpha(40), size: 56),
+                      const SizedBox(height: 14),
+                      const Text('No food matches your Preferences.',
+                          style: TextStyle(
+                              color: Colors.white38, fontSize: 14)),
+                    ],
+                  ),
+                );
+              }
+
               return ListView.builder(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                itemCount: donations.length,
+                itemCount: filteredDonations.length, 
                 itemBuilder: (context, index) {
-                  final doc = donations[index].key;
-                  final donation = donations[index].value;
+                  final doc = filteredDonations[index].key; 
+                  final donation = filteredDonations[index].value; 
                   final dist =
-                      _formatDist(donation.latitude, donation.longitude);
+                  _formatDist(donation.latitude, donation.longitude);
 
                   return Dismissible(
                     key: Key(doc.id),
@@ -321,7 +388,7 @@ class _ListingScreenState extends State<ListingScreen> {
                               onPressed: () => Navigator.pop(ctx, false),
                               child: const Text('Cancel',
                                   style:
-                                      TextStyle(color: Colors.white54)),
+                                  TextStyle(color: Colors.white54)),
                             ),
                             TextButton(
                               onPressed: () => Navigator.pop(ctx, true),
@@ -341,12 +408,12 @@ class _ListingScreenState extends State<ListingScreen> {
                         color: const Color(0xFF1A2332),
                         borderRadius: BorderRadius.circular(14),
                         border:
-                            Border.all(color: Colors.white.withAlpha(12)),
+                        Border.all(color: Colors.white.withAlpha(12)),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Top row — icon, name, status
+                          
                           Row(
                             children: [
                               Container(
@@ -365,7 +432,7 @@ class _ListingScreenState extends State<ListingScreen> {
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                                  CrossAxisAlignment.start,
                                   children: [
                                     Text(donation.foodName,
                                         style: const TextStyle(
@@ -382,7 +449,7 @@ class _ListingScreenState extends State<ListingScreen> {
                                   ],
                                 ),
                               ),
-                              // Status badge
+                              
                               Container(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 10, vertical: 4),
@@ -395,7 +462,7 @@ class _ListingScreenState extends State<ListingScreen> {
                                   donation.status.name,
                                   style: TextStyle(
                                       color:
-                                          _statusColor(donation.status),
+                                      _statusColor(donation.status),
                                       fontSize: 10,
                                       fontWeight: FontWeight.w700),
                                 ),
@@ -404,10 +471,10 @@ class _ListingScreenState extends State<ListingScreen> {
                           ),
                           const SizedBox(height: 12),
 
-                          // Bottom row — expiry, distance, actions
+                          
                           Row(
                             children: [
-                              // Expiry
+                              
                               Icon(Icons.schedule,
                                   color: _expiryColor(donation.expiryTime),
                                   size: 14),
@@ -416,12 +483,12 @@ class _ListingScreenState extends State<ListingScreen> {
                                 _expiryText(donation.expiryTime),
                                 style: TextStyle(
                                     color:
-                                        _expiryColor(donation.expiryTime),
+                                    _expiryColor(donation.expiryTime),
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600),
                               ),
                               const SizedBox(width: 16),
-                              // Distance
+                              
                               if (dist.isNotEmpty) ...[
                                 const Icon(Icons.location_on,
                                     color: Colors.white24, size: 14),
@@ -432,7 +499,7 @@ class _ListingScreenState extends State<ListingScreen> {
                                         fontSize: 11)),
                               ],
                               const Spacer(),
-                              // Action buttons
+                              
                               if (donation.status ==
                                   DonationStatus.available) ...[
                                 _ActionChip(
