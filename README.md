@@ -1,4 +1,4 @@
-# food_rescue
+# zero_hunger
 
 A new Flutter project.
 
