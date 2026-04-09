@@ -1,17 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
+
+
 import 'package:food_rescue/screens/dashboard_screen.dart';
 import 'package:food_rescue/screens/donate_screen.dart';
 import 'package:food_rescue/screens/nearby_screen.dart';
 import 'package:food_rescue/screens/food_bank_screen.dart';
 import 'package:food_rescue/screens/listing_screen.dart';
 
+
+import 'package:food_rescue/screens/preferences_screen.dart';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  
   runApp(const ZeroHungerApp());
 }
 
@@ -40,18 +46,19 @@ class ZeroHungerApp extends StatelessWidget {
           backgroundColor: Color(0xFF0F1419),
           selectedItemColor: Color(0xFF14B8A6),
           unselectedItemColor: Colors.white24,
-          type: BottomNavigationBarType.fixed,
+          type: BottomNavigationBarType.fixed, 
           elevation: 0,
           selectedLabelStyle:
-              TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+          TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
           unselectedLabelStyle: TextStyle(fontSize: 11),
         ),
         snackBarTheme: SnackBarThemeData(
           behavior: SnackBarBehavior.floating,
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
       ),
+      
       home: const MainShell(),
     );
   }
@@ -67,12 +74,14 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
 
+  
   final List<Widget> _screens = const [
     DashboardScreen(),
     DonateScreen(),
     NearbyScreen(),
     FoodBankScreen(),
     ListingScreen(),
+    PreferencesScreen(), 
   ];
 
   @override
@@ -111,6 +120,11 @@ class _MainShellState extends State<MainShell> {
             BottomNavigationBarItem(
               icon: Icon(Icons.list_alt),
               label: 'Listings',
+            ),
+            
+            BottomNavigationBarItem(
+              icon: Icon(Icons.settings),
+              label: 'Settings',
             ),
           ],
         ),
