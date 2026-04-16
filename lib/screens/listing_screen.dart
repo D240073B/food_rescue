@@ -68,6 +68,34 @@ class _ListingScreenState extends State<ListingScreen> {
     }
   }
 
+  Future<void> _confirmPickUp(String id) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1A2332),
+        title:
+            const Text('Confirm Pickup', style: TextStyle(color: Colors.white)),
+        content: const Text('Mark this food as picked up?',
+            style: TextStyle(color: Colors.white60)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child:
+                const Text('Yes', style: TextStyle(color: Color(0xFF22C55E))),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      await _markPickedUp(id);
+    }
+  }
+
   Future<void> _markReserved(String id) async {
     await _firestoreService.updateDonationStatus(id, DonationStatus.reserved);
     if (mounted) {
@@ -178,6 +206,21 @@ class _ListingScreenState extends State<ListingScreen> {
                 'All food donations in real-time.',
                 style: TextStyle(color: Colors.white38, fontSize: 13),
               ),
+              const SizedBox(height: 8),
+              StreamBuilder<QuerySnapshot>(
+                stream: _firestoreService.getDonationsByStatus('pickedUp'),
+                builder: (context, snapshot) {
+                  final rescued = snapshot.data?.docs.length ?? 0;
+                  return Text(
+                    'Rescued so far: $rescued',
+                    style: const TextStyle(
+                      color: Color(0xFF22C55E),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  );
+                },
+              ),
               const SizedBox(height: 18),
 
               // ── Filter Chips ──
@@ -281,6 +324,29 @@ class _ListingScreenState extends State<ListingScreen> {
                   final donation = donations[index].value;
                   final dist =
                       _formatDist(donation.latitude, donation.longitude);
+                  final List<Widget> actionChips = [
+                    if (donation.status == DonationStatus.available)
+                      _ActionChip(
+                        icon: Icons.bookmark_add_outlined,
+                        label: 'Reserve',
+                        color: const Color(0xFFF59E0B),
+                        onTap: () => _markReserved(doc.id),
+                      ),
+                    if (donation.status == DonationStatus.available ||
+                        donation.status == DonationStatus.reserved)
+                      _ActionChip(
+                        icon: Icons.check_circle_outline,
+                        label: 'Pick Up',
+                        color: const Color(0xFF22C55E),
+                        onTap: () => _confirmPickUp(doc.id),
+                      ),
+                    _ActionChip(
+                      icon: Icons.delete_outline,
+                      label: 'Delete',
+                      color: const Color(0xFFEF4444),
+                      onTap: () => _deleteDonation(doc.id),
+                    ),
+                  ];
 
                   return Dismissible(
                     key: Key(doc.id),
@@ -307,31 +373,30 @@ class _ListingScreenState extends State<ListingScreen> {
                       ),
                     ),
                     confirmDismiss: (_) async {
-                      return await showDialog<bool>(
+                      final confirm = await showDialog<bool>(
                         context: context,
                         builder: (ctx) => AlertDialog(
                           backgroundColor: const Color(0xFF1A2332),
                           title: const Text('Confirm Pickup',
                               style: TextStyle(color: Colors.white)),
-                          content: const Text(
-                              'Mark this food as picked up?',
+                          content: const Text('Mark this food as picked up?',
                               style: TextStyle(color: Colors.white60)),
                           actions: [
                             TextButton(
                               onPressed: () => Navigator.pop(ctx, false),
                               child: const Text('Cancel',
-                                  style:
-                                      TextStyle(color: Colors.white54)),
+                                  style: TextStyle(color: Colors.white54)),
                             ),
                             TextButton(
                               onPressed: () => Navigator.pop(ctx, true),
                               child: const Text('Yes',
-                                  style: TextStyle(
-                                      color: Color(0xFF22C55E))),
+                                  style:
+                                      TextStyle(color: Color(0xFF22C55E))),
                             ),
                           ],
                         ),
                       );
+                      return confirm == true;
                     },
                     onDismissed: (_) => _markPickedUp(doc.id),
                     child: Container(
@@ -371,13 +436,17 @@ class _ListingScreenState extends State<ListingScreen> {
                                         style: const TextStyle(
                                             color: Colors.white,
                                             fontSize: 15,
-                                            fontWeight: FontWeight.w600)),
+                                            fontWeight: FontWeight.w600),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis),
                                     const SizedBox(height: 3),
                                     Text(
                                       '${donation.quantity} ${donation.unit} · ${donation.donorName}',
                                       style: const TextStyle(
                                           color: Colors.white38,
                                           fontSize: 12),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ],
                                 ),
@@ -404,52 +473,52 @@ class _ListingScreenState extends State<ListingScreen> {
                           ),
                           const SizedBox(height: 12),
 
-                          // Bottom row — expiry, distance, actions
-                          Row(
+                          // Bottom section — wraps for small screens
+                          Wrap(
+                            spacing: 16,
+                            runSpacing: 6,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              // Expiry
-                              Icon(Icons.schedule,
-                                  color: _expiryColor(donation.expiryTime),
-                                  size: 14),
-                              const SizedBox(width: 4),
-                              Text(
-                                _expiryText(donation.expiryTime),
-                                style: TextStyle(
-                                    color:
-                                        _expiryColor(donation.expiryTime),
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.schedule,
+                                      color: _expiryColor(donation.expiryTime),
+                                      size: 14),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    _expiryText(donation.expiryTime),
+                                    style: TextStyle(
+                                        color:
+                                            _expiryColor(donation.expiryTime),
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 16),
-                              // Distance
-                              if (dist.isNotEmpty) ...[
-                                const Icon(Icons.location_on,
-                                    color: Colors.white24, size: 14),
-                                const SizedBox(width: 2),
-                                Text(dist,
-                                    style: const TextStyle(
-                                        color: Colors.white24,
-                                        fontSize: 11)),
-                              ],
-                              const Spacer(),
-                              // Action buttons
-                              if (donation.status ==
-                                  DonationStatus.available) ...[
-                                _ActionChip(
-                                  icon: Icons.bookmark_add_outlined,
-                                  label: 'Reserve',
-                                  color: const Color(0xFFF59E0B),
-                                  onTap: () => _markReserved(doc.id),
+                              if (dist.isNotEmpty)
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.location_on,
+                                        color: Colors.white24, size: 14),
+                                    const SizedBox(width: 2),
+                                    Text(dist,
+                                        style: const TextStyle(
+                                            color: Colors.white24,
+                                            fontSize: 11)),
+                                  ],
                                 ),
-                                const SizedBox(width: 8),
-                              ],
-                              _ActionChip(
-                                icon: Icons.delete_outline,
-                                label: 'Delete',
-                                color: const Color(0xFFEF4444),
-                                onTap: () => _deleteDonation(doc.id),
-                              ),
                             ],
+                          ),
+                          const SizedBox(height: 10),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: actionChips,
+                            ),
                           ),
                         ],
                       ),

@@ -20,9 +20,7 @@ class _DashboardScreenState extends State<DashboardScreen>
   final LocationService _locationService = LocationService();
   final AiService _aiService = AiService();
 
-  int _donationCount = 0;
   int _foodBankCount = 0;
-  int _rescuedCount = 0;
   List<String> _recommendations = [];
   Position? _userPosition;
 
@@ -51,9 +49,7 @@ class _DashboardScreenState extends State<DashboardScreen>
       _userPosition = await _locationService.getCurrentLocation();
     } catch (_) {}
 
-    final donationCount = await _firestoreService.getAvailableDonationCount();
     final bankCount = await _firestoreService.getFoodBankCount();
-    final rescuedCount = await _firestoreService.getRescuedCount();
 
     // Load recommendations
     List<String> recs = [];
@@ -84,9 +80,7 @@ class _DashboardScreenState extends State<DashboardScreen>
 
     if (!mounted) return;
     setState(() {
-      _donationCount = donationCount;
       _foodBankCount = bankCount;
-      _rescuedCount = rescuedCount;
       _recommendations = recs;
     });
     _animController.forward();
@@ -136,11 +130,17 @@ class _DashboardScreenState extends State<DashboardScreen>
             // ── Stats Cards ──
             Row(
               children: [
-                _StatCard(
-                  icon: Icons.volunteer_activism,
-                  label: 'Active',
-                  value: '$_donationCount',
-                  color: const Color(0xFF14B8A6),
+                StreamBuilder<QuerySnapshot>(
+                  stream: _firestoreService.getDonationsByStatus('available'),
+                  builder: (context, snapshot) {
+                    final activeCount = snapshot.data?.docs.length ?? 0;
+                    return _StatCard(
+                      icon: Icons.volunteer_activism,
+                      label: 'Active',
+                      value: '$activeCount',
+                      color: const Color(0xFF14B8A6),
+                    );
+                  },
                 ),
                 const SizedBox(width: 12),
                 _StatCard(
@@ -150,11 +150,17 @@ class _DashboardScreenState extends State<DashboardScreen>
                   color: const Color(0xFFF59E0B),
                 ),
                 const SizedBox(width: 12),
-                _StatCard(
-                  icon: Icons.check_circle,
-                  label: 'Rescued',
-                  value: '$_rescuedCount',
-                  color: const Color(0xFF22C55E),
+                StreamBuilder<QuerySnapshot>(
+                  stream: _firestoreService.getDonationsByStatus('pickedUp'),
+                  builder: (context, snapshot) {
+                    final rescuedCount = snapshot.data?.docs.length ?? 0;
+                    return _StatCard(
+                      icon: Icons.check_circle,
+                      label: 'Rescued',
+                      value: '$rescuedCount',
+                      color: const Color(0xFF22C55E),
+                    );
+                  },
                 ),
               ],
             ),
