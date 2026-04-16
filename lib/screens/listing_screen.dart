@@ -5,7 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:food_rescue/models/donation.dart';
 import 'package:food_rescue/services/firestore_service.dart';
 import 'package:food_rescue/services/location_service.dart';
-import 'package:intl/intl.dart';
 
 class ListingScreen extends StatefulWidget {
   const ListingScreen({super.key});
@@ -176,11 +175,6 @@ class _ListingScreenState extends State<ListingScreen> {
     if (diff.inHours < 1) return '${diff.inMinutes}m left';
     if (diff.inHours < 24) return '${diff.inHours}h left';
     return '${diff.inDays}d left';
-  }
-
-  String _formatTime(DateTime? dt) {
-    if (dt == null) return '';
-    return DateFormat('d MMM, h:mm a').format(dt);
   }
 
   @override
@@ -371,7 +365,7 @@ class _ListingScreenState extends State<ListingScreen> {
                   final dist =
                       _formatDist(donation.latitude, donation.longitude);
 
-                  return _DonationCard(
+                  return Dismissible(
                     key: Key(doc.id),
                     direction: donation.status == DonationStatus.available
                         ? DismissDirection.startToEnd
